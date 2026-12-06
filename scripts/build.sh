@@ -37,14 +37,33 @@ compile_book() {
     echo ""
 }
 
+# Parse command-line arguments
+CLEANUP=false
+BOOK_ARG=""
+
+for arg in "$@"; do
+    case "$arg" in
+        --cleanup)
+            CLEANUP=true
+            ;;
+        -*)
+            echo "❌ Error: Unknown option '$arg'."
+            exit 1
+            ;;
+        *)
+            BOOK_ARG="$arg"
+            ;;
+    esac
+done
+
 # Main execution logic
-if [ -n "$1" ]; then
+if [ -n "${BOOK_ARG}" ]; then
     # If a specific book folder name is passed as an argument
-    TARGET_BOOK="${BOOKS_DIR}/$1"
+    TARGET_BOOK="${BOOKS_DIR}/${BOOK_ARG}"
     if [ -d "${TARGET_BOOK}" ]; then
         compile_book "${TARGET_BOOK}"
     else
-        echo "❌ Error: The book '$1' does not exist in the books/ directory."
+        echo "❌ Error: The book '${BOOK_ARG}' does not exist in the books/ directory."
         exit 1
     fi
 else
@@ -55,6 +74,11 @@ else
             compile_book "${book_path}"
         fi
     done
+fi
+
+if [ "${CLEANUP}" = true ]; then
+    echo "🧹 Cleaning up intermediate build files..."
+    find "${OUTPUT_DIR}" -type f ! -name "*.pdf" -delete
 fi
 
 echo "🎉 Build process completed successfully!"
