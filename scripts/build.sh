@@ -8,8 +8,29 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BOOKS_DIR="${ROOT_DIR}/books"
 OUTPUT_DIR="${ROOT_DIR}/build"
 
-# Create the output directory if it doesn't exist
-mkdir -p "${OUTPUT_DIR}"
+# Print usage information
+print_help() {
+    cat <<EOF
+Usage: $(basename "$0") [OPTIONS] [BOOK_NAME]
+
+Compile LaTeX book projects into PDF files in the build/ directory.
+
+Arguments:
+  BOOK_NAME     Directory name of a specific book inside books/
+                (e.g., con_gli_occhi_chiusi). If omitted, compiles
+                all books.
+
+Options:
+  --cleanup     Remove intermediate LaTeX build files from build/,
+                keeping only .pdf files.
+  -h, --help    Show this help message and exit.
+
+Examples:
+  ./scripts/$(basename "$0")
+  ./scripts/$(basename "$0") con_gli_occhi_chiusi
+  ./scripts/$(basename "$0") --cleanup con_gli_occhi_chiusi
+EOF
+}
 
 # Function to compile a single book project
 compile_book() {
@@ -43,11 +64,15 @@ BOOK_ARG=""
 
 for arg in "$@"; do
     case "$arg" in
+        -h|--help)
+            print_help
+            exit 0
+            ;;
         --cleanup)
             CLEANUP=true
             ;;
         -*)
-            echo "❌ Error: Unknown option '$arg'."
+            echo "❌ Error: Unknown option '$arg'. Use --help for usage information."
             exit 1
             ;;
         *)
@@ -55,6 +80,9 @@ for arg in "$@"; do
             ;;
     esac
 done
+
+# Create the output directory if it doesn't exist
+mkdir -p "${OUTPUT_DIR}"
 
 # Main execution logic
 if [ -n "${BOOK_ARG}" ]; then
