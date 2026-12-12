@@ -21,3 +21,7 @@ books/**/*.pdf
 
 # Local utility scripts
 scripts/push-next.sh
+
+# Original source texts (kept locally only)
+originals/
+
